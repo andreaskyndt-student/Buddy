@@ -1,11 +1,16 @@
-import { app, shell, BrowserWindow, ipcMain } from 'electron'
+import { app, shell, BrowserWindow, ipcMain, screen } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 
 function createWindow(): void {
   // Create the browser window.
+  const { workArea } = screen.getPrimaryDisplay()
   const mainWindow = new BrowserWindow({
+    name: 'buddy',
+    windowStatePersistence: { bounds: true, displayMode: false },
+    x: workArea.x + workArea.width - 128 - 16,
+    y: workArea.y + workArea.height - 152,
     width: 128,
     height: 152,
     transparent: true,
