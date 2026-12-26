@@ -3,16 +3,19 @@ import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 
+const WATER_INTERVAL = is.dev ? 10_000 : 30 * 60_000
+const BREEDTE = 128
+const HOOGTE = 176
+
 function createWindow(): void {
-  // Create the browser window.
   const { workArea } = screen.getPrimaryDisplay()
   const mainWindow = new BrowserWindow({
     name: 'buddy',
     windowStatePersistence: { bounds: true, displayMode: false },
-    x: workArea.x + workArea.width - 128 - 16,
-    y: workArea.y + workArea.height - 152,
-    width: 128,
-    height: 152,
+    x: workArea.x + workArea.width - BREEDTE - 16,
+    y: workArea.y + workArea.height - HOOGTE,
+    width: BREEDTE,
+    height: HOOGTE,
     transparent: true,
     frame: false,
     resizable: false,
@@ -27,8 +30,33 @@ function createWindow(): void {
     }
   })
 
+  let greep = { x: 0, y:0 }
+
+  mainWindow.webContents.ipc.on('sleep-start', () => {
+    const muis = screen.getCursorScreenPoint()
+    const [x, y] = mainWindow.getPosition()
+    greep = { x: muis.x - x, y: muis.y - y }
+  })
+
+  mainWindow.webContents.ipc.on('sleep', () => {
+    const muis = screen.getCursorScreenPoint()
+    mainWindow.setBounds({
+      x: muis.x - greep.x,
+      y: muis.y - greep.y,
+      width: BREEDTE,
+      height: HOOGTE
+    })
+  })
+
+  const waterTimer = setInterval(() =>
+    mainWindow.webContents.send('water'),
+    WATER_INTERVAL)
+    mainWindow.on('closed', () => clearInterval(waterTimer)
+  )
+
   mainWindow.on('ready-to-show', () => {
     mainWindow.show()
+    mainWindow.setSize(BREEDTE, HOOGTE)
   })
 
   mainWindow.webContents.setWindowOpenHandler((details) => {

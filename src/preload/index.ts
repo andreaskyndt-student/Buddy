@@ -1,8 +1,21 @@
-import { contextBridge } from 'electron'
+import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 
 // Custom APIs for renderer
-const api = {}
+const api = {
+  sleepStart: (): void =>
+    ipcRenderer.send('sleep-start'),
+  sleep: (): void =>
+    ipcRenderer.send('sleep'),
+
+  onWater: (callback: () => void): (() => void) => {
+    const listener = (): void => callback()
+    ipcRenderer.on('water', listener)
+    return () => {
+      ipcRenderer.removeListener('water', listener)
+    }
+  }
+}
 
 // Use `contextBridge` APIs to expose Electron APIs to
 // renderer only if context isolation is enabled, otherwise

@@ -7,24 +7,48 @@ body {
   user-select: none;
 }
 
-.greep {
-  width: 48px;
-  height: 12px;
-  margin: 6px auto;
-  border-radius: 6px;
-  background: rgb(0 0 0 / 50%);
-  -webkit-app-region: drag;
-}
-
 .buddy {
-  display: block;
+  position: fixed;
+  left: 0;
+  bottom: 0;
   width: 128px;
   height: 128px;
   padding: 0;
   border: 0;
+  outline: none;
   background: transparent 0 0 / auto 128px no-repeat;
   image-rendering: pixelated;
+  cursor: grab;
+  touch-action: none;
+}
+
+.ballon {
+  position: fixed;
+  z-index: 1;
+  top: 2px;
+  left: 2px;
+  width: 124px;
+  height: 38px;
+  padding: 0;
+  border: 2px solid #000;
+  border-radius: 19px;
+  background: #fff;
+  color: #000;
+  font: 600 13px system-ui;
   cursor: pointer;
+}
+
+.ballon::after {
+  content: '';
+  position: absolute;
+  left: 58px;
+  bottom: -8px;
+  width: 12px;
+  height: 12px;
+  border: solid #000;
+  border-width: 0 2px 2px 0;
+  background: #fff;
+  transform: skewX(20deg) rotate(45deg);
 }
 
 .buddy.wakker { background-image: url('./wakker.png'); }
