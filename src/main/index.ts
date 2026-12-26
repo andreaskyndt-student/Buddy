@@ -3,7 +3,7 @@ import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 
-const WATER_INTERVAL = is.dev ? 10_000 : 30 * 60_000
+const WATER_INTERVAL = 30 * 60_000
 const BREEDTE = 128
 const HOOGTE = 176
 
