@@ -1,0 +1,31 @@
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+}
+
+.greep {
+  width: 48px;
+  height: 12px;
+  margin: 6px auto;
+  border-radius: 6px;
+  background: rgb(0 0 0 / 50%);
+  -webkit-app-region: drag;
+}
+
+.buddy {
+  display: block;
+  width: 128px;
+  height: 128px;
+  padding: 0;
+  border: 0;
+  background: transparent 0 0 / auto 128px no-repeat;
+  image-rendering: pixelated;
+  cursor: pointer;
+}
+
+.buddy.wakker { background-image: url('./wakker.png'); }
+.buddy.slapend { background-image: url('./slapend.png'); }
