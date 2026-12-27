@@ -73,7 +73,7 @@ function App(): React.JSX.Element {
     <>
      {dorst && (<button className="ballon" onClick={gedronken}>Drink wat water!</button>)}
      <button
-        className={`buddy ${toestand}`}
+        className={`buddy ${jaagmodus ? 'jagend' : toestand}`}
         onPointerDown={pakVast}
         onPointerMove={beweeg}
         onPointerUp={laatLos}
