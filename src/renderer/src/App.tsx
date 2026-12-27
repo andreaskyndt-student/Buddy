@@ -5,6 +5,20 @@ type Toestand = 'slapend' | 'wakker';
 function App(): React.JSX.Element {
   const [toestand, setToestand] = useState<Toestand>('slapend');
   const [dorst, setDorst] = useState(false);
+  const [aantal, setAantal] = useState(0);
+  const [jaagmodus, setJaagmodus] = useState(false);
+
+  useEffect(() => {
+    return window.api.onJaagmodus((aan) => {
+      setJaagmodus(aan);
+      setToestand(aan ? 'wakker' : 'slapend');
+    });
+  }, [])
+
+  useEffect(() => {
+    window.api.haalTeller().then(setAantal);
+    return window.api.onTeller(setAantal);
+  }, [])
 
   useEffect(() => {
     return window.api.onWater(() => {
@@ -15,7 +29,7 @@ function App(): React.JSX.Element {
 
   const gedronken = (): void => {
     setDorst(false);
-    setToestand('slapend');
+    setToestand(jaagmodus ? 'wakker' : 'slapend');
   }
 
   const start = useRef<{ x: number; y: number } | null>(null);
@@ -65,8 +79,10 @@ function App(): React.JSX.Element {
         onPointerUp={laatLos}
         onPointerCancel={laatLos}
         onClick={klik}
+        onContextMenu={window.api.wisselJaagmodus}
         aria-label="Buddy"
       />
+      {jaagmodus && <span className="teller">{aantal}</span>}
     </>
   )
 }

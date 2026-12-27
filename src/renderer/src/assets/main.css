@@ -51,5 +51,20 @@ body {
   transform: skewX(20deg) rotate(45deg);
 }
 
+.teller {
+  position: fixed;
+  right: 4px;
+  bottom: 4px;
+  min-width: 24px;
+  padding: 2px 6px;
+  border: 2px solid #000;
+  border-radius: 12px;
+  background: #fff;
+  color: #000;
+  font: 700 13px system-ui;
+  text-align: center;
+  pointer-events: none;
+}
+
 .buddy.wakker { background-image: url('./wakker.png'); }
 .buddy.slapend { background-image: url('./slapend.png'); }

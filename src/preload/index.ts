@@ -14,7 +14,25 @@ const api = {
     return () => {
       ipcRenderer.removeListener('water', listener)
     }
-  }
+  },
+
+  haalTeller: (): Promise<number> => 
+    ipcRenderer.invoke('teller-ophalen'), 
+    onTeller: (callback: (aantal: number) => void): (() => void) => {
+      const luisteraar = (_: unknown, aantal: number): void => callback(aantal)
+      ipcRenderer.on('teller', luisteraar)
+      return () => {
+        ipcRenderer.removeListener('teller', luisteraar)
+      }
+   },
+  
+   wisselJaagmodues: (): void => 
+    ipcRenderer.send('jaagmodus-wissel'),
+    onJaagmodus: (callback: (aan: boolean) => void): (() => void) => {
+      const luisteraar = (_: unknown, aan: boolean): void => callback(aan)
+      ipcRenderer.on('jaagmodus', luisteraar)
+      return () => ipcRenderer.removeListener('jaagmodus', luisteraar)
+    },
 }
 
 // Use `contextBridge` APIs to expose Electron APIs to

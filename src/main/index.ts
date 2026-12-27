@@ -1,11 +1,16 @@
-import { app, shell, BrowserWindow, ipcMain, screen } from 'electron'
+import { app, shell, BrowserWindow, ipcMain, screen, globalShortcut } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
+import { leesTeller, wijzigTeller } from './teller'
 import icon from '../../resources/icon.png?asset'
 
 const WATER_INTERVAL = 30 * 60_000
 const BREEDTE = 128
 const HOOGTE = 176
+
+const TOETS_PLUS = 'numadd'
+const TOETS_MIN = 'numsub'
+const TOETS_JAAGMODUS = 'Alt+J'
 
 function createWindow(): void {
   const { workArea } = screen.getPrimaryDisplay()
@@ -47,6 +52,37 @@ function createWindow(): void {
       height: HOOGTE
     })
   })
+
+  mainWindow.webContents.ipc.handle('teller-ophalen', () => leesTeller())
+
+  const tel = (verschil: number): void => {
+    mainWindow.webContents.send('teller', wijzigTeller(verschil))
+  }
+
+  const registreer = (toets: string, actie: () => void): void => {
+    if(!globalShortcut.register(toets, actie))
+      console.warn(`Kon de toetscombinatie ${toets} niet registreren`)
+  }
+
+  let jaagmodus = false
+
+  const wisselJaagmodus = (): void => {
+    jaagmodus = !jaagmodus
+    if (jaagmodus) {
+      registreer(TOETS_PLUS, () => tel(1))
+      registreer(TOETS_MIN, () => tel(-1))
+    } else {
+      globalShortcut.unregister(TOETS_PLUS)
+      globalShortcut.unregister(TOETS_MIN)
+    }
+
+    mainWindow.webContents.send('jaagmodus', jaagmodus)
+  }
+
+  registreer(TOETS_JAAGMODUS, wisselJaagmodus)
+  mainWindow.webContents.ipc.on('jaagmodus-wissel', wisselJaagmodus)
+
+  mainWindow.on('closed', () => globalShortcut.unregisterAll())
 
   const waterTimer = setInterval(() =>
     mainWindow.webContents.send('water'),
