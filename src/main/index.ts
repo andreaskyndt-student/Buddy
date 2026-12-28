@@ -8,8 +8,10 @@ const WATER_INTERVAL = 30 * 60_000
 const BREEDTE = 128
 const HOOGTE = 176
 
-const TOETS_PLUS = 'numadd'
-const TOETS_MIN = 'numsub'
+const TOETS_PLUS_KILLS = 'numadd'
+const TOETS_MIN_KILLS = 'numsub'
+const TOETS_PLUS_DIAMONDS = 'Alt+numadd'
+const TOETS_MIN_DIAMONDS = 'Alt+numsub'
 const TOETS_JAAGMODUS = 'Alt+J'
 
 function createWindow(): void {
@@ -55,8 +57,8 @@ function createWindow(): void {
 
   mainWindow.webContents.ipc.handle('teller-ophalen', () => leesTeller())
 
-  const tel = (verschil: number): void => {
-    mainWindow.webContents.send('teller', wijzigTeller(verschil))
+  const tel = (verschil: number, soort: 'kills' | 'diamonds'): void => {
+    mainWindow.webContents.send('teller', wijzigTeller(verschil, soort))
   }
 
   const registreer = (toets: string, actie: () => void): void => {
@@ -69,11 +71,20 @@ function createWindow(): void {
   const wisselJaagmodus = (): void => {
     jaagmodus = !jaagmodus
     if (jaagmodus) {
-      registreer(TOETS_PLUS, () => tel(1))
-      registreer(TOETS_MIN, () => tel(-1))
+      registreer(TOETS_PLUS_KILLS, () => tel(1, 'kills'))
+      registreer(TOETS_MIN_KILLS, () => tel(-1, 'kills'))
+      registreer(TOETS_PLUS_DIAMONDS, () => { 
+        tel(1, 'diamonds') 
+        tel(1, 'kills') })
+      registreer(TOETS_MIN_DIAMONDS, () => { 
+        tel(-1, 'diamonds')
+        tel(-1, 'kills')
+      })
     } else {
-      globalShortcut.unregister(TOETS_PLUS)
-      globalShortcut.unregister(TOETS_MIN)
+      globalShortcut.unregister(TOETS_PLUS_KILLS)
+      globalShortcut.unregister(TOETS_MIN_KILLS)
+      globalShortcut.unregister(TOETS_PLUS_DIAMONDS)
+      globalShortcut.unregister(TOETS_MIN_DIAMONDS)
     }
 
     mainWindow.webContents.send('jaagmodus', jaagmodus)

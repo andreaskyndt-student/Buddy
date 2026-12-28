@@ -7,10 +7,14 @@ declare global {
       sleepStart: () => void
       sleep: () => void
       onWater: (callback: () => void) => () => void
-      haalTeller: () => Promise<number>
-      onTeller: (callback: (aantal: number) => void) => () => void
+      haalTeller: () => Promise<Tellers>
+      onTeller: (callback: (tellers: Tellers) => void) => () => void
       wisselJaagmodus: () => void
       onJaagmodus: (callback: (aan: boolean) => void) => () => void
     }
+  }
+  interface Tellers {
+    kills: number
+    diamonds: number
   }
 }

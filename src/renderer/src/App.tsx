@@ -2,10 +2,16 @@ import { useState, useEffect, useRef } from 'react';
 
 type Toestand = 'slapend' | 'wakker';
 
+type TellerProps = { waarde: number; kleur: string; }
+
+function Teller({ waarde, kleur }: TellerProps): React.JSX.Element {
+  return <span className={`teller ${kleur}`}>{waarde}</span>
+}
+
 function App(): React.JSX.Element {
   const [toestand, setToestand] = useState<Toestand>('slapend');
   const [dorst, setDorst] = useState(false);
-  const [aantal, setAantal] = useState(0);
+  const [tellers, setTellers] = useState<Tellers>({ kills: 0, diamonds: 0 });
   const [jaagmodus, setJaagmodus] = useState(false);
 
   useEffect(() => {
@@ -16,8 +22,8 @@ function App(): React.JSX.Element {
   }, [])
 
   useEffect(() => {
-    window.api.haalTeller().then(setAantal);
-    return window.api.onTeller(setAantal);
+    window.api.haalTeller().then(setTellers);
+    return window.api.onTeller(setTellers);
   }, [])
 
   useEffect(() => {
@@ -82,7 +88,10 @@ function App(): React.JSX.Element {
         onContextMenu={window.api.wisselJaagmodus}
         aria-label="Buddy"
       />
-      {jaagmodus && <span className="teller">{aantal}</span>}
+      {jaagmodus && <div className="tellers">
+        <Teller waarde={tellers.diamonds} kleur="blue" />
+        <Teller waarde={tellers.kills} kleur="white" />
+      </div>}
     </>
   )
 }

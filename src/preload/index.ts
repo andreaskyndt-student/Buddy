@@ -1,5 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
+import { Tellers } from '../main/teller'
 
 // Custom APIs for renderer
 const api = {
@@ -16,17 +17,17 @@ const api = {
     }
   },
 
-  haalTeller: (): Promise<number> => 
+  haalTeller: (): Promise<Tellers> => 
     ipcRenderer.invoke('teller-ophalen'), 
-    onTeller: (callback: (aantal: number) => void): (() => void) => {
-      const luisteraar = (_: unknown, aantal: number): void => callback(aantal)
+    onTeller: (callback: (tellers: Tellers) => void): (() => void) => {
+      const luisteraar = (_: unknown, tellers: Tellers): void => callback(tellers)
       ipcRenderer.on('teller', luisteraar)
       return () => {
         ipcRenderer.removeListener('teller', luisteraar)
       }
    },
   
-   wisselJaagmodues: (): void => 
+   wisselJaagmodus: (): void => 
     ipcRenderer.send('jaagmodus-wissel'),
     onJaagmodus: (callback: (aan: boolean) => void): (() => void) => {
       const luisteraar = (_: unknown, aan: boolean): void => callback(aan)
