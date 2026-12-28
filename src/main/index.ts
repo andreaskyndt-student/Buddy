@@ -1,18 +1,14 @@
-import { app, shell, BrowserWindow, ipcMain, screen, globalShortcut } from 'electron'
+import { app, shell, BrowserWindow, ipcMain, screen } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import { leesTeller, wijzigTeller } from './teller'
+import { UiohookKey } from 'uiohook-napi'
+import { startToetsen, stopToetsen } from './toetsen'
 import icon from '../../resources/icon.png?asset'
 
 const WATER_INTERVAL = 30 * 60_000
 const BREEDTE = 128
 const HOOGTE = 176
-
-const TOETS_PLUS_KILLS = 'numadd'
-const TOETS_MIN_KILLS = 'numsub'
-const TOETS_PLUS_DIAMONDS = 'Alt+numadd'
-const TOETS_MIN_DIAMONDS = 'Alt+numsub'
-const TOETS_JAAGMODUS = 'Alt+J'
 
 function createWindow(): void {
   const { workArea } = screen.getPrimaryDisplay()
@@ -36,6 +32,8 @@ function createWindow(): void {
       sandbox: false
     }
   })
+
+  mainWindow.setAlwaysOnTop(true, 'screen-saver')
 
   let greep = { x: 0, y:0 }
 
@@ -61,39 +59,32 @@ function createWindow(): void {
     mainWindow.webContents.send('teller', wijzigTeller(verschil, soort))
   }
 
-  const registreer = (toets: string, actie: () => void): void => {
-    if(!globalShortcut.register(toets, actie))
-      console.warn(`Kon de toetscombinatie ${toets} niet registreren`)
-  }
-
   let jaagmodus = false
 
   const wisselJaagmodus = (): void => {
     jaagmodus = !jaagmodus
-    if (jaagmodus) {
-      registreer(TOETS_PLUS_KILLS, () => tel(1, 'kills'))
-      registreer(TOETS_MIN_KILLS, () => tel(-1, 'kills'))
-      registreer(TOETS_PLUS_DIAMONDS, () => { 
-        tel(1, 'diamonds') 
-        tel(1, 'kills') })
-      registreer(TOETS_MIN_DIAMONDS, () => { 
-        tel(-1, 'diamonds')
-        tel(-1, 'kills')
-      })
-    } else {
-      globalShortcut.unregister(TOETS_PLUS_KILLS)
-      globalShortcut.unregister(TOETS_MIN_KILLS)
-      globalShortcut.unregister(TOETS_PLUS_DIAMONDS)
-      globalShortcut.unregister(TOETS_MIN_DIAMONDS)
-    }
 
     mainWindow.webContents.send('jaagmodus', jaagmodus)
   }
 
-  registreer(TOETS_JAAGMODUS, wisselJaagmodus)
-  mainWindow.webContents.ipc.on('jaagmodus-wissel', wisselJaagmodus)
+  startToetsen((toets, alt) => {
+    if (alt && toets === UiohookKey.J)
+      wisselJaagmodus()
+    if (!jaagmodus) return
 
-  mainWindow.on('closed', () => globalShortcut.unregisterAll())
+    if (toets === UiohookKey.NumpadAdd) {
+      tel(1, 'kills')
+      if (alt) tel(1, 'diamonds')
+    }
+
+    if (toets === UiohookKey.NumpadSubtract) {
+      tel(-1, 'kills')
+      if (alt) tel(-1, 'diamonds')
+    }
+  })
+  mainWindow.on('closed', stopToetsen)
+
+  mainWindow.webContents.ipc.on('jaagmodus-wissel', wisselJaagmodus)
 
   const waterTimer = setInterval(() =>
     mainWindow.webContents.send('water'),
