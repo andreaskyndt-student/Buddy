@@ -13,6 +13,7 @@ function App(): React.JSX.Element {
   const [dorst, setDorst] = useState(false);
   const [tellers, setTellers] = useState<Tellers>({ kills: 0, diamonds: 0 });
   const [jaagmodus, setJaagmodus] = useState(false);
+  const isWakker = jaagmodus || toestand === 'wakker';
 
   useEffect(() => {
     return window.api.onJaagmodus((aan) => {
@@ -28,14 +29,12 @@ function App(): React.JSX.Element {
 
   useEffect(() => {
     return window.api.onWater(() => {
-      setToestand('wakker');
       setDorst(true);
     })
   }, [])
 
   const gedronken = (): void => {
     setDorst(false);
-    setToestand(jaagmodus ? 'wakker' : 'slapend');
   }
 
   const start = useRef<{ x: number; y: number } | null>(null);
@@ -77,7 +76,7 @@ function App(): React.JSX.Element {
 
   return (
     <>
-     {dorst && (<button className="ballon" onClick={gedronken}>Drink wat water!</button>)}
+     {dorst && isWakker && (<button className="ballon" onClick={gedronken}>Drink wat water!</button>)}
      <button
         className={`buddy ${jaagmodus ? 'jagend' : toestand}`}
         onPointerDown={pakVast}
