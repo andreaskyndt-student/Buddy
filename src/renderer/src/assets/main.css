@@ -9,7 +9,7 @@ body {
 
 .buddy {
   position: fixed;
-  left: 0;
+  right: 0;
   bottom: 0;
   width: 128px;
   height: 128px;
@@ -25,8 +25,8 @@ body {
 .ballon {
   position: fixed;
   z-index: 1;
-  top: 2px;
-  left: 2px;
+  bottom: 136px;
+  right: 2px;
   width: 124px;
   height: 38px;
   padding: 0;
@@ -74,6 +74,90 @@ body {
 .teller.blue {
   background: #9fdcff;
 }
+
+.bord {
+  position: fixed;
+  left: 0;
+  bottom: 44px;
+  width: 160px;
+  height: 140px;
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  border: 4px solid #7a4a24;
+  outline-offset: -1px;
+  background: #e4e4e4;
+  color: #020202;
+  font: 11px system-ui;
+}
+
+.bord::after {
+  content: '';
+  position: fixed;
+  left: 74px;
+  bottom: 4px;
+  width: 12px;
+  height: 40px;
+  border-width: 0 2px;
+  background: #7a4a24;
+}
+
+.bord::before {
+  content: '';
+  position: fixed;
+  z-index: 1;
+  left: 48px;
+  bottom: 0;
+  width: 64px;
+  height: 8px;
+  background: repeating-linear-gradient(
+    90deg,
+    #566e42 0 8px, #3c5319 8px 12px,
+    #566e42 12px 16px, #3c5319 16px 24px
+  );
+}
+
+.bord h1 {
+  margin: 0 0 4px;
+  font-size: 14px;
+}
+
+.bord ul {
+  flex: 1;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  scrollbar-width: thin;
+  scrollbar-color: #adacac transparent;
+}
+
+.bord label {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  padding: 2px 0;
+  overflow-wrap: anywhere;
+}
+
+.bord label input {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  margin: 1px 0 0;
+}
+
+.bord form input {
+  outline: none;
+  background: #fbfbfb;
+  width: 100%;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 3px;
+  font: inherit;
+}
+
+.bord .klaar { opacity: 0.6; text-decoration: line-through; }
 
 .buddy.wakker { background-image: url('./wakker.png'); }
 .buddy.slapend { background-image: url('./slapend.png'); }

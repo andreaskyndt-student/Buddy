@@ -8,6 +8,8 @@ declare global {
       sleep: () => void
       onWater: (callback: () => void) => () => void
       haalTeller: () => Promise<Tellers>
+      haalTaken: () => Promise<Taak[]>
+      bewaarTaken: (taken: Taak[]) => void
       onTeller: (callback: (tellers: Tellers) => void) => () => void
       wisselJaagmodus: () => void
       onModus: (callback: (modus: Modus) => void) => () => void
@@ -20,4 +22,10 @@ declare global {
   }
 
   type Modus = 'gewoon' | 'jagen' | 'werken'
+
+  type Taak = {
+    id: number
+    titel: string
+    klaar: boolean
+  }
 }

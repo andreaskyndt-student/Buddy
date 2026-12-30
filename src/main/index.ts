@@ -6,20 +6,22 @@ import { UiohookKey } from 'uiohook-napi'
 import { startToetsen, stopToetsen } from './toetsen'
 import icon from '../../resources/icon.png?asset'
 import { Modus } from './modus'
+import { bewaarTaken, leesTaken, Taak } from './taken'
 
 const WATER_INTERVAL = 30 * 60_000
 const BREEDTE = 128
-const HOOGTE = 176
+const BORD = 164
+const HOOGTE_WERKEN = 188
 
 function createWindow(): void {
   const { workArea } = screen.getPrimaryDisplay()
   const mainWindow = new BrowserWindow({
     name: 'buddy',
     windowStatePersistence: { bounds: true, displayMode: false },
-    x: workArea.x + workArea.width - BREEDTE - 16,
-    y: workArea.y + workArea.height - HOOGTE,
-    width: BREEDTE,
-    height: HOOGTE,
+    x: workArea.x + workArea.width - BREEDTE - BORD - 16,
+    y: workArea.y + workArea.height - HOOGTE_WERKEN,
+    width: BREEDTE + BORD,
+    height: HOOGTE_WERKEN,
     transparent: true,
     frame: false,
     resizable: false,
@@ -37,6 +39,7 @@ function createWindow(): void {
   mainWindow.setAlwaysOnTop(true, 'screen-saver')
 
   let greep = { x: 0, y:0 }
+  let grootte = { breedte: BREEDTE + BORD, hoogte: HOOGTE_WERKEN }
 
   mainWindow.webContents.ipc.on('sleep-start', () => {
     const muis = screen.getCursorScreenPoint()
@@ -49,15 +52,35 @@ function createWindow(): void {
     mainWindow.setBounds({
       x: muis.x - greep.x,
       y: muis.y - greep.y,
-      width: BREEDTE,
-      height: HOOGTE
+      width: grootte.breedte,
+      height: grootte.hoogte
     })
   })
 
+  mainWindow.webContents.ipc.handle('taken-ophalen', () => leesTaken())
+  mainWindow.webContents.ipc.on('taken-bewaren', (_, taken: Taak[]) => bewaarTaken(taken))
+  
   mainWindow.webContents.ipc.handle('teller-ophalen', () => leesTeller())
 
   const tel = (verschil: number, soort: 'kills' | 'diamonds'): void => {
     mainWindow.webContents.send('teller', wijzigTeller(verschil, soort))
+  }
+
+  const zetGrootte = (breedte: number, hoogte: number): void => {
+    const nu = mainWindow.getBounds()
+    grootte = { breedte, hoogte }
+    mainWindow.setBounds({
+      x: nu.x + nu.width - breedte,
+      y: nu.y + nu.height - hoogte,
+      width: breedte,
+      height: hoogte
+    })
+  }
+
+  const toonBord = (aan: boolean): void => {
+    mainWindow.setShape([
+      aan ? { x: 0, y: 0, width: BORD + BREEDTE, height: HOOGTE_WERKEN } : { x: BORD, y: 0, width: BREEDTE, height: HOOGTE_WERKEN }
+    ])
   }
   
   let modus: Modus = 'gewoon'
@@ -68,6 +91,8 @@ function createWindow(): void {
     } else {
       modus = gekozen
     }
+
+    toonBord(modus === 'werken')
 
     mainWindow.webContents.send('modus', modus)
   }
@@ -101,7 +126,8 @@ function createWindow(): void {
 
   mainWindow.on('ready-to-show', () => {
     mainWindow.show()
-    mainWindow.setSize(BREEDTE, HOOGTE)
+    zetGrootte(BREEDTE + BORD, HOOGTE_WERKEN)
+    toonBord(false)
   })
 
   mainWindow.webContents.setWindowOpenHandler((details) => {
@@ -117,6 +143,8 @@ function createWindow(): void {
     mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
   }
 }
+
+app.commandLine.appendSwitch('force-device-scale-factor', '1')
 
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.

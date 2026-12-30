@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 
 type Toestand = 'slapend' | 'wakker';
-type Modus = 'gewoon' | 'jagen' | 'werken';
 type TellerProps = { waarde: number; kleur: string; }
 
 function Teller({ waarde, kleur }: TellerProps): React.JSX.Element {
@@ -13,6 +12,8 @@ function App(): React.JSX.Element {
   const [modus, setModus] = useState<Modus>('gewoon');
   const [dorst, setDorst] = useState(false);
   const [tellers, setTellers] = useState<Tellers>({ kills: 0, diamonds: 0 });
+  const [taken, setTaken] = useState<Taak[]>([]);
+  const [nieuw, setNieuw] = useState('');
   const isWakker = modus === 'jagen' || modus === 'werken' || toestand === 'wakker';
 
   useEffect(() => {
@@ -23,6 +24,7 @@ function App(): React.JSX.Element {
 
   useEffect(() => {
     window.api.haalTeller().then(setTellers);
+    window.api.haalTaken().then(setTaken);
     return window.api.onTeller(setTellers);
   }, [])
 
@@ -73,6 +75,26 @@ function App(): React.JSX.Element {
     setToestand(toestand === 'slapend' ? 'wakker' : 'slapend');
   }
 
+  const bewaar = (nieuweTaken: Taak[]): void => {
+    setTaken(nieuweTaken);
+    window.api.bewaarTaken(nieuweTaken);
+  }
+
+  const voegToe = (e: React.SubmitEvent<HTMLFormElement>): void => {
+    e.preventDefault();
+
+    const tekst = nieuw.trim();
+
+    if (tekst === '') return;
+
+    bewaar([...taken, { id: Date.now(), titel: tekst, klaar: false }]);
+    setNieuw('');
+  }
+
+  const vinkAf = (id: number): void => {
+    bewaar(taken.map((taak) => taak.id === id ? { ...taak, klaar: !taak.klaar } : taak));
+  }
+
   return (
     <>
      {dorst && isWakker && (<button className="ballon" onClick={gedronken}>Drink wat water!</button>)}
@@ -86,6 +108,33 @@ function App(): React.JSX.Element {
         onContextMenu={window.api.wisselJaagmodus}
         aria-label="Buddy"
       />
+      {modus === 'werken' && <div className="bord">
+        <h1>To-do lijstje</h1>
+        <ul>
+          {taken.map((taak) => (
+            <li key={taak.id}>
+              <label className={taak.klaar ? 'klaar' : ''}>
+                <input
+                  type="checkbox"
+                  checked={taak.klaar}
+                  onChange={() => {
+                    vinkAf(taak.id);
+                  }}
+                />
+                {taak.titel}
+              </label>
+            </li>
+          ))}
+        </ul>
+        <form onSubmit={voegToe}>
+          <input
+            type="text"
+            value={nieuw}
+            onChange={(e) => setNieuw(e.target.value)}
+            placeholder="Nieuwe taak"
+          />
+        </form>
+      </div>}
       {modus === 'jagen' && <div className="tellers">
         <Teller waarde={tellers.diamonds} kleur="blue" />
         <Teller waarde={tellers.kills} kleur="white" />

@@ -2,6 +2,7 @@ import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 import { Tellers } from '../main/teller'
 import { Modus } from '../main/modus'
+import { Taak } from '../main/taken'
 
 // Custom APIs for renderer
 const api = {
@@ -27,6 +28,11 @@ const api = {
         ipcRenderer.removeListener('teller', luisteraar)
       }
    },
+
+  haalTaken: (): Promise<Taak[]> =>
+    ipcRenderer.invoke('taken-ophalen'),
+    bewaarTaken: (taken: Taak[]): void =>
+    ipcRenderer.send('taken-bewaren', taken),
   
    wisselJaagmodus: (): void => 
     ipcRenderer.send('jaagmodus-wissel'),
