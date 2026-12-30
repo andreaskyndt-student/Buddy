@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 
 type Toestand = 'slapend' | 'wakker';
-
+type Modus = 'gewoon' | 'jagen' | 'werken';
 type TellerProps = { waarde: number; kleur: string; }
 
 function Teller({ waarde, kleur }: TellerProps): React.JSX.Element {
@@ -10,15 +10,14 @@ function Teller({ waarde, kleur }: TellerProps): React.JSX.Element {
 
 function App(): React.JSX.Element {
   const [toestand, setToestand] = useState<Toestand>('slapend');
+  const [modus, setModus] = useState<Modus>('gewoon');
   const [dorst, setDorst] = useState(false);
   const [tellers, setTellers] = useState<Tellers>({ kills: 0, diamonds: 0 });
-  const [jaagmodus, setJaagmodus] = useState(false);
-  const isWakker = jaagmodus || toestand === 'wakker';
+  const isWakker = modus === 'jagen' || modus === 'werken' || toestand === 'wakker';
 
   useEffect(() => {
-    return window.api.onJaagmodus((aan) => {
-      setJaagmodus(aan);
-      setToestand(aan ? 'wakker' : 'slapend');
+    return window.api.onModus((modus) => {
+      setModus(modus);
     });
   }, [])
 
@@ -78,7 +77,7 @@ function App(): React.JSX.Element {
     <>
      {dorst && isWakker && (<button className="ballon" onClick={gedronken}>Drink wat water!</button>)}
      <button
-        className={`buddy ${jaagmodus ? 'jagend' : toestand}`}
+        className={`buddy ${toestand} ${modus}`}
         onPointerDown={pakVast}
         onPointerMove={beweeg}
         onPointerUp={laatLos}
@@ -87,7 +86,7 @@ function App(): React.JSX.Element {
         onContextMenu={window.api.wisselJaagmodus}
         aria-label="Buddy"
       />
-      {jaagmodus && <div className="tellers">
+      {modus === 'jagen' && <div className="tellers">
         <Teller waarde={tellers.diamonds} kleur="blue" />
         <Teller waarde={tellers.kills} kleur="white" />
       </div>}

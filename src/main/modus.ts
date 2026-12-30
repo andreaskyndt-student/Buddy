@@ -1,0 +1,1 @@
+export type Modus = 'gewoon' | 'jagen' | 'werken'

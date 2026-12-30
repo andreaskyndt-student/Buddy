@@ -10,11 +10,14 @@ declare global {
       haalTeller: () => Promise<Tellers>
       onTeller: (callback: (tellers: Tellers) => void) => () => void
       wisselJaagmodus: () => void
-      onJaagmodus: (callback: (aan: boolean) => void) => () => void
+      onModus: (callback: (modus: Modus) => void) => () => void
     }
   }
+
   interface Tellers {
     kills: number
     diamonds: number
   }
+
+  type Modus = 'gewoon' | 'jagen' | 'werken'
 }

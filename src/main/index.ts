@@ -5,6 +5,7 @@ import { leesTeller, wijzigTeller } from './teller'
 import { UiohookKey } from 'uiohook-napi'
 import { startToetsen, stopToetsen } from './toetsen'
 import icon from '../../resources/icon.png?asset'
+import { Modus } from './modus'
 
 const WATER_INTERVAL = 30 * 60_000
 const BREEDTE = 128
@@ -58,19 +59,25 @@ function createWindow(): void {
   const tel = (verschil: number, soort: 'kills' | 'diamonds'): void => {
     mainWindow.webContents.send('teller', wijzigTeller(verschil, soort))
   }
+  
+  let modus: Modus = 'gewoon'
 
-  let jaagmodus = false
+  const wisselModus = (gekozen: Modus): void => {
+    if (gekozen === modus) {
+      modus = 'gewoon'
+    } else {
+      modus = gekozen
+    }
 
-  const wisselJaagmodus = (): void => {
-    jaagmodus = !jaagmodus
-
-    mainWindow.webContents.send('jaagmodus', jaagmodus)
+    mainWindow.webContents.send('modus', modus)
   }
 
   startToetsen((toets, alt) => {
     if (alt && toets === UiohookKey.J)
-      wisselJaagmodus()
-    if (!jaagmodus) return
+      wisselModus('jagen')
+    if (alt && toets === UiohookKey.W)
+      wisselModus('werken')
+    if (modus !== 'jagen') return
 
     if (toets === UiohookKey.NumpadAdd) {
       tel(1, 'kills')
@@ -84,7 +91,7 @@ function createWindow(): void {
   })
   mainWindow.on('closed', stopToetsen)
 
-  mainWindow.webContents.ipc.on('jaagmodus-wissel', wisselJaagmodus)
+  mainWindow.webContents.ipc.on('jaagmodus-wissel', () => wisselModus('jagen'))
 
   const waterTimer = setInterval(() =>
     mainWindow.webContents.send('water'),

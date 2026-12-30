@@ -1,6 +1,7 @@
 import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 import { Tellers } from '../main/teller'
+import { Modus } from '../main/modus'
 
 // Custom APIs for renderer
 const api = {
@@ -29,10 +30,10 @@ const api = {
   
    wisselJaagmodus: (): void => 
     ipcRenderer.send('jaagmodus-wissel'),
-    onJaagmodus: (callback: (aan: boolean) => void): (() => void) => {
-      const luisteraar = (_: unknown, aan: boolean): void => callback(aan)
-      ipcRenderer.on('jaagmodus', luisteraar)
-      return () => ipcRenderer.removeListener('jaagmodus', luisteraar)
+    onModus: (callback: (modus: Modus) => void): (() => void) => {
+      const luisteraar = (_: unknown, modus: Modus): void => callback(modus)
+      ipcRenderer.on('modus', luisteraar)
+      return () => ipcRenderer.removeListener('modus', luisteraar)
     },
 }
 
