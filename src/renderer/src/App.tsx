@@ -95,6 +95,10 @@ function App(): React.JSX.Element {
     bewaar(taken.map((taak) => taak.id === id ? { ...taak, klaar: !taak.klaar } : taak));
   }
 
+  const wisAlles = (): void => {
+    bewaar([]);
+  }
+
   return (
     <>
      {dorst && isWakker && (<button className="ballon" onClick={gedronken}>Drink wat water!</button>)}
@@ -109,7 +113,10 @@ function App(): React.JSX.Element {
         aria-label="Buddy"
       />
       {modus === 'werken' && <div className="bord">
-        <h1>To-do lijstje</h1>
+        <div className="kop">
+          <h1>To-do lijstje</h1>
+          {taken.length > 0 && <button onClick={wisAlles}>Wis</button>}
+        </div>
         <ul>
           {taken.map((taak) => (
             <li key={taak.id}>
